@@ -78,6 +78,18 @@ export async function decideVerification(id, action) {
   await U().updateOne({ _id: oid(id) }, { $set: { 'verification.status': ok ? 'approved' : 'rejected', verified: ok } });
   await P().updateMany({ sellerId: id }, { $set: { sellerVerified: ok } }); return { ok: true };
 }
+// Sales and earnings per seller from verified paid orders (same 10% commission as the seller dashboard); sellers with no sales are listed too
+export async function earnings() {
+  const rows = await O().aggregate([{ $match: { paymentStatus: 'paid' } }, { $unwind: '$items' },
+    { $group: { _id: '$items.sellerId', sales: { $sum: '$items.qty' }, gross: { $sum: '$items.price' }, lastSale: { $max: '$createdAt' } } }]).toArray();
+  const ids = rows.map((r) => r._id), [users, named] = await Promise.all([
+    U().find({ $or: [{ role: 'seller' }, { _id: { $in: ids.map(oid).filter(Boolean) } }] }, { projection: { name: 1, email: 1, storeName: 1 } }).toArray(),
+    P().aggregate([{ $match: { sellerId: { $in: ids } } }, { $group: { _id: '$sellerId', name: { $first: '$sellerName' } } }]).toArray()]);
+  return [...new Set([...ids, ...users.map((u) => String(u._id))])].map((id) => {
+    const r = rows.find((x) => x._id === id), u = users.find((x) => String(x._id) === id), gross = r?.gross || 0;
+    return { _id: id, seller: u?.storeName || u?.name || named.find((x) => x._id === id)?.name || 'Unknown', email: u?.email || '', sales: r?.sales || 0, gross, commission: gross * 0.1, net: gross * 0.9, lastSale: r?.lastSale || null };
+  }).sort((a, b) => b.gross - a.gross);
+}
 // Challenge 3: all dashboard numbers are aggregations
 export async function stats() {
   const paid = { paymentStatus: 'paid' }, month = { $dateToString: { format: '%Y-%m', date: '$createdAt' } };
