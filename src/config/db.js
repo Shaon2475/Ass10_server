@@ -7,7 +7,10 @@ export async function paged(col, filter, q = {}, sort = { createdAt: -1 }, proje
   const [items, total] = await Promise.all([col.find(filter, { projection }).sort(sort).skip((page - 1) * limit).limit(limit).toArray(), col.countDocuments(filter)]);
   return { items, total, page, pageSize: limit, totalPages: Math.ceil(total / limit) };
 }
-export async function connect() {
+// Serverless-safe: one connection per instance, shared by every request; a failed attempt is retried on the next request
+let ready;
+export const connect = () => (ready ??= init().catch((e) => { ready = undefined; throw e; }));
+async function init() {
   await client.connect();
   db = client.db(process.env.DB_NAME || 'pixelmart');
   const p = db.collection('products'), o = db.collection('orders');
