@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { wrap } from '../../utils/http.js';
+import { verifyToken, verifySeller, verifyBuyer } from '../../middlewares/auth.js';
+import * as c from './seller.controller.js';
+const r = Router(), S = [verifyToken, verifySeller];
+r.post('/apply', verifyToken, verifyBuyer, wrap(c.apply, 201)); r.get('/application', verifyToken, wrap(c.application));
+r.get('/verification', ...S, wrap(c.getVerification)); r.post('/verification', ...S, wrap(c.submitVerification, 201));
+r.get('/sales', ...S, wrap(c.sales)); r.get('/earnings', ...S, wrap(c.earnings)); r.get('/stats', ...S, wrap(c.stats));
+r.get('/buyer-stats', verifyToken, wrap(c.buyerStats)); r.patch('/profile', verifyToken, wrap(c.updateProfile));
+export default r;
