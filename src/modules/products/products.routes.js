@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { wrap } from '../../utils/http.js';
+import { verifyToken, verifySeller } from '../../middlewares/auth.js';
+import * as c from './products.controller.js';
+const r = Router();
+r.get('/', wrap(c.list)); r.get('/featured', wrap(c.featured)); r.get('/trending', wrap(c.trending)); r.get('/categories', wrap(c.categories)); r.get('/creators', wrap(c.creators));
+r.get('/by-seller/:id', wrap(c.bySeller)); r.get('/:id', wrap(c.getOne));
+export const sellerProducts = Router();
+sellerProducts.use(verifyToken, verifySeller);
+sellerProducts.post('/', wrap(c.create, 201)); sellerProducts.get('/', wrap(c.mine)); sellerProducts.put('/:id', wrap(c.update)); sellerProducts.delete('/:id', wrap(c.archive));
+export default r;
