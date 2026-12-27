@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { wrap } from '../../utils/http.js';
+import { verifyToken, verifyAdmin } from '../../middlewares/auth.js';
+import * as c from './admin.controller.js';
+const r = Router(); r.use(verifyToken, verifyAdmin);
+r.get('/users', wrap(c.users)); r.get('/users/:id', wrap(c.userDetail)); r.patch('/users/:id/role', wrap(c.setRole)); r.patch('/users/:id/status', wrap(c.setStatus));
+r.get('/sellers', wrap(c.sellerApps)); r.patch('/sellers/:id', wrap(c.decideSeller));
+r.get('/products', wrap(c.products)); r.patch('/products/:id', wrap(c.moderate)); r.delete('/products/:id', wrap(c.removeProduct));
+r.get('/orders', wrap(c.orders)); r.get('/orders/:id', wrap(c.orderDetail)); r.get('/payments', wrap(c.payments)); r.delete('/reviews/:id', wrap(c.removeReview));
+r.get('/coupons', wrap(c.coupons)); r.post('/coupons', wrap(c.createCoupon, 201)); r.delete('/coupons/:code', wrap(c.removeCoupon));
+r.get('/categories', wrap(c.categories)); r.post('/categories', wrap(c.addCategory, 201)); r.delete('/categories/:name', wrap(c.removeCategory));
+r.get('/verifications', wrap(c.verifications)); r.patch('/verifications/:id', wrap(c.decideVerification)); r.get('/stats', wrap(c.stats));
+export default r;
