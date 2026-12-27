@@ -9,5 +9,5 @@ r.get('/products', wrap(c.products)); r.patch('/products/:id', wrap(c.moderate))
 r.get('/orders', wrap(c.orders)); r.get('/orders/:id', wrap(c.orderDetail)); r.get('/payments', wrap(c.payments)); r.delete('/reviews/:id', wrap(c.removeReview));
 r.get('/coupons', wrap(c.coupons)); r.post('/coupons', wrap(c.createCoupon, 201)); r.delete('/coupons/:code', wrap(c.removeCoupon));
 r.get('/categories', wrap(c.categories)); r.post('/categories', wrap(c.addCategory, 201)); r.delete('/categories/:name', wrap(c.removeCategory));
-r.get('/verifications', wrap(c.verifications)); r.patch('/verifications/:id', wrap(c.decideVerification)); r.get('/stats', wrap(c.stats));
+r.get('/verifications', wrap(c.verifications)); r.patch('/verifications/:id', wrap(c.decideVerification)); r.get('/stats', wrap(c.stats)); r.get('/earnings', wrap(c.earnings));
 export default r;
